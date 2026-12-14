@@ -16,6 +16,16 @@ describe("renderReport", () => {
             "https://github.com/o/b/security/dependabot/2",
           ],
           severities: { critical: 1, high: 0, medium: 0, low: 1 },
+          repos: [
+            {
+              name: "o/a",
+              severities: { critical: 1, high: 0, medium: 0, low: 0 },
+            },
+            {
+              name: "o/b",
+              severities: { critical: 0, high: 0, medium: 0, low: 1 },
+            },
+          ],
         },
       ]);
     });
@@ -43,6 +53,22 @@ describe("renderReport", () => {
       );
     });
 
+    it("makes the package expandable", () => {
+      assert.match(html, /<details[^>]*>\s*<summary/);
+    });
+
+    it("lists each repo with its severity counts when expanded", () => {
+      const details = html.slice(html.indexOf("<details"));
+      assert.match(
+        details,
+        /o\/a<\/span>.*?1 critical.*?0 high.*?0 medium.*?0 low/s,
+      );
+      assert.match(
+        details,
+        /o\/b<\/span>.*?0 critical.*?0 high.*?0 medium.*?1 low/s,
+      );
+    });
+
     it("includes a theme toggle", () => {
       assert.match(html, /<button[^>]*data-theme-toggle[^>]*>/);
     });
@@ -59,6 +85,7 @@ describe("renderReport", () => {
       html = renderReport("acme", [
         { ecosystem: "npm", name: "<script>", urls: ["https://x/1"],
           severities: { critical: 0, high: 0, medium: 0, low: 1 },
+          repos: [],
         },
       ]);
     });

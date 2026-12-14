@@ -14,6 +14,7 @@ describe("createReportServer", () => {
       server = createReportServer("acme", async () => [
         {
           html_url: "https://github.com/o/a/security/dependabot/1",
+          repository: { full_name: "o/a" },
           dependency: { package: { ecosystem: "npm", name: "lodash" } },
           security_advisory: { severity: "low" },
         },
