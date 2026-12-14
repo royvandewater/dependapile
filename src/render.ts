@@ -1,4 +1,8 @@
-import { SEVERITIES, type PackageGroup } from "./group.ts";
+import {
+  SEVERITIES,
+  type PackageGroup,
+  type RepoBreakdown,
+} from "./group.ts";
 
 const escapeHtml = (value: string): string =>
   value
@@ -10,22 +14,36 @@ const escapeHtml = (value: string): string =>
 const pluralize = (count: number): string =>
   count === 1 ? "1 alert" : `${count} alerts`;
 
-const renderSeverities = (group: PackageGroup): string =>
+const renderSeverities = ({
+  severities,
+}: Pick<PackageGroup, "severities">): string =>
   SEVERITIES.map((severity) => {
-    const count = group.severities[severity];
+    const count = severities[severity];
     const empty = count === 0 ? " empty" : "";
     return `<span class="severity ${severity}${empty}">${count} ${severity}</span>`;
   }).join("");
 
+const renderRepo = (repo: RepoBreakdown): string => `
+          <li class="repo">
+            <span class="repo-name">${escapeHtml(repo.name)}</span>
+            <span class="severities">${renderSeverities(repo)}</span>
+          </li>`;
+
 const renderGroup = (group: PackageGroup, index: number): string => `
     <li class="group">
-      <div class="info">
-        <span class="name">${escapeHtml(group.name)}</span>
-        <span class="ecosystem">${escapeHtml(group.ecosystem)}</span>
-        <span class="count">${pluralize(group.urls.length)}</span>
-        <span class="severities">${renderSeverities(group)}</span>
-      </div>
-      <button type="button" data-target="urls-${index}">Copy URLs</button>
+      <details>
+        <summary>
+          <div class="info">
+            <span class="name">${escapeHtml(group.name)}</span>
+            <span class="ecosystem">${escapeHtml(group.ecosystem)}</span>
+            <span class="count">${pluralize(group.urls.length)}</span>
+            <span class="severities">${renderSeverities(group)}</span>
+          </div>
+          <button type="button" data-target="urls-${index}">Copy URLs</button>
+        </summary>
+        <ul class="repos">${group.repos.map(renderRepo).join("")}
+        </ul>
+      </details>
       <pre id="urls-${index}" hidden>${escapeHtml(group.urls.join("\n"))}</pre>
     </li>`;
 
@@ -59,7 +77,16 @@ export const renderReport = (org: string, groups: PackageGroup[]): string => {
     h1 { margin: 0 0 4px; font-size: 24px; }
     .summary { margin: 0 0 24px; color: var(--muted); }
     ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-    .group { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; }
+    .group { background: var(--card); border: 1px solid var(--border); border-radius: 8px; }
+    summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; cursor: pointer; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary .name::before { content: "▸"; display: inline-block; width: 1em; color: var(--muted); transition: transform 0.15s; }
+    details[open] summary .name::before { transform: rotate(90deg); }
+    .repos { gap: 0; padding: 0 16px 8px; border-top: 1px solid var(--border); }
+    .repo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 8px 0 8px 1em; border-bottom: 1px solid var(--border); }
+    .repo:last-child { border-bottom: 0; }
+    .repo-name { font-family: ui-monospace, monospace; font-size: 13px; overflow-wrap: anywhere; }
+    .repo .severities { flex-basis: auto; }
     .info { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-width: 0; }
     .name { font-family: ui-monospace, monospace; font-weight: 600; overflow-wrap: anywhere; }
     .ecosystem, .count { color: var(--muted); font-size: 13px; }
