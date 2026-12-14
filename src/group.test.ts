@@ -7,8 +7,10 @@ const alert = (
   ecosystem: string,
   name: string,
   severity = "low",
+  repo = "o/a",
 ): Alert => ({
-  html_url: `https://github.com/o/a/security/dependabot/${id}`,
+  html_url: `https://github.com/${repo}/security/dependabot/${id}`,
+  repository: { full_name: repo },
   dependency: { package: { ecosystem, name } },
   security_advisory: { severity },
 });
@@ -162,6 +164,32 @@ describe("groupAlerts", () => {
         result.map((group) => group.name),
         ["axios", "lodash"],
       );
+    });
+  });
+
+  describe("with alerts for one package across repos", () => {
+    let result: PackageGroup[];
+
+    beforeEach(() => {
+      result = groupAlerts([
+        alert(1, "npm", "lodash", "high", "o/b"),
+        alert(2, "npm", "lodash", "low", "o/a"),
+        alert(3, "npm", "lodash", "critical", "o/a"),
+        alert(4, "npm", "lodash", "high", "o/b"),
+      ]);
+    });
+
+    it("counts severities per repo, most severe repo first", () => {
+      assert.deepEqual(result[0].repos, [
+        {
+          name: "o/a",
+          severities: { critical: 1, high: 0, medium: 0, low: 1 },
+        },
+        {
+          name: "o/b",
+          severities: { critical: 0, high: 2, medium: 0, low: 0 },
+        },
+      ]);
     });
   });
 });
