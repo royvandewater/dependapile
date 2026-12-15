@@ -10,3 +10,11 @@ pnpm test
 ```
 
 Alerts are fetched fresh on every page load.
+
+## MCP
+
+A stdio MCP server exposes a `list_packages` tool returning the same grouped data as JSON:
+
+```sh
+claude mcp add dependapile -- node /path/to/dependapile/src/mcp-main.ts <github-org>
+```
