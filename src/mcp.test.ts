@@ -14,7 +14,7 @@ const alerts: Alert[] = [
   },
 ];
 
-const connect = async (fetchAlerts: (org: string) => Promise<Alert[]>) => {
+const connect = async (fetchAlerts: (account: string) => Promise<Alert[]>) => {
   const [clientTransport, serverTransport] =
     InMemoryTransport.createLinkedPair();
   await createMcpServer("acme", fetchAlerts).connect(serverTransport);
@@ -24,20 +24,35 @@ const connect = async (fetchAlerts: (org: string) => Promise<Alert[]>) => {
 };
 
 describe("createMcpServer", () => {
+  describe("when tools are listed", () => {
+    let result: Awaited<ReturnType<Client["listTools"]>>;
+
+    beforeEach(async () => {
+      const client = await connect(async () => alerts);
+      result = await client.listTools();
+    });
+
+    it("describes the account without assuming it is an org", () => {
+      const description = result.tools[0]?.description;
+      assert(description, new Error("Missing tool description"));
+      assert.match(description, /in the acme GitHub account,/);
+    });
+  });
+
   describe("when list_packages is called", () => {
-    let requestedOrg: string;
+    let requestedAccount: string;
     let result: Awaited<ReturnType<Client["callTool"]>>;
 
     beforeEach(async () => {
-      const client = await connect(async (org) => {
-        requestedOrg = org;
+      const client = await connect(async (account) => {
+        requestedAccount = account;
         return alerts;
       });
       result = await client.callTool({ name: "list_packages", arguments: {} });
     });
 
-    it("fetches alerts for the org", () => {
-      assert.equal(requestedOrg, "acme");
+    it("fetches alerts for the account", () => {
+      assert.equal(requestedAccount, "acme");
     });
 
     it("returns the grouped packages", () => {
