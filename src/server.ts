@@ -3,8 +3,8 @@ import { groupAlerts, type Alert } from "./group.ts";
 import { renderReport } from "./render.ts";
 
 export const createReportServer = (
-  org: string,
-  fetchAlerts: (org: string) => Promise<Alert[]>,
+  account: string,
+  fetchAlerts: (account: string) => Promise<Alert[]>,
 ): Server =>
   createServer(async (request, response) => {
     if (request.url !== "/") {
@@ -12,7 +12,7 @@ export const createReportServer = (
       response.end();
       return;
     }
-    const html = renderReport(org, groupAlerts(await fetchAlerts(org)));
+    const html = renderReport(account, groupAlerts(await fetchAlerts(account)));
     response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
     response.end(html);
   });

@@ -50,7 +50,7 @@ const renderGroup = (group: PackageGroup, index: number): string => `
 const DARK_THEME =
   "--bg: #0d1117; --fg: #e6edf3; --muted: #8b949e; --card: #161b22; --border: #30363d; --accent: #2f81f7; --accent-fg: #fff; --critical: #ff8a80; --critical-bg: #3d1614; --high: #ffb27a; --high-bg: #3a2312; --medium: #e8c95a; --medium-bg: #332a0c; --low: #b1b8c0; --low-bg: #262c33;";
 
-export const renderReport = (org: string, groups: PackageGroup[]): string => {
+export const renderReport = (account: string, groups: PackageGroup[]): string => {
   const total = groups.reduce((sum, group) => sum + group.urls.length, 0);
   return `<!doctype html>
 <html lang="en">
@@ -106,7 +106,7 @@ export const renderReport = (org: string, groups: PackageGroup[]): string => {
   <main>
     <header>
       <div>
-        <h1>${escapeHtml(org)} Dependabot alerts</h1>
+        <h1>${escapeHtml(account)} Dependabot alerts</h1>
         <p class="summary">${pluralize(total)} across ${groups.length} packages</p>
       </div>
       <button type="button" class="theme-toggle" data-theme-toggle>Toggle theme</button>
