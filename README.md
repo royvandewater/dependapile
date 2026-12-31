@@ -18,3 +18,5 @@ A stdio MCP server exposes a `list_packages` tool returning the same grouped dat
 ```sh
 claude mcp add dependapile -- node /path/to/dependapile/src/mcp-main.ts <github-org-or-user>
 ```
+
+`list_packages` takes an optional `account` argument to query any other org or personal account. It defaults to the account the server was started with.

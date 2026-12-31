@@ -32,10 +32,20 @@ describe("createMcpServer", () => {
       result = await client.listTools();
     });
 
-    it("describes the account without assuming it is an org", () => {
+    it("describes the tool as accepting any org or personal account", () => {
       const description = result.tools[0]?.description;
       assert(description, new Error("Missing tool description"));
-      assert.match(description, /in the acme GitHub account,/);
+      assert.match(description, /in a GitHub org or personal account,/);
+    });
+
+    it("advertises the startup account as the default", () => {
+      assert.deepEqual(result.tools[0]?.inputSchema.properties, {
+        account: {
+          type: "string",
+          description: "GitHub org or username to query",
+          default: "acme",
+        },
+      });
     });
   });
 
@@ -72,6 +82,25 @@ describe("createMcpServer", () => {
           },
         ],
       });
+    });
+  });
+
+  describe("when list_packages is called with another account", () => {
+    let requestedAccount: string;
+
+    beforeEach(async () => {
+      const client = await connect(async (account) => {
+        requestedAccount = account;
+        return alerts;
+      });
+      await client.callTool({
+        name: "list_packages",
+        arguments: { account: "roy" },
+      });
+    });
+
+    it("fetches alerts for the requested account", () => {
+      assert.equal(requestedAccount, "roy");
     });
   });
 });
