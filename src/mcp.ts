@@ -1,4 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { z } from "zod";
 import { groupAlerts, type Alert } from "./group.ts";
 
 export const createMcpServer = (
@@ -9,9 +10,16 @@ export const createMcpServer = (
   server.registerTool(
     "list_packages",
     {
-      description: `List packages with open Dependabot alerts in the ${account} GitHub account, sorted by severity, with per-repo severity counts and alert URLs.`,
+      description:
+        "List packages with open Dependabot alerts in a GitHub org or personal account, sorted by severity, with per-repo severity counts and alert URLs.",
+      inputSchema: {
+        account: z
+          .string()
+          .default(account)
+          .describe("GitHub org or username to query"),
+      },
     },
-    async () => {
+    async ({ account }) => {
       const structuredContent = {
         packages: groupAlerts(await fetchAlerts(account)),
       };
